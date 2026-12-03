@@ -61,8 +61,8 @@ function boot(){if(firebaseConfig.apiKey.startsWith('PASTE'))return modal('<h3>S
 firebase.initializeApp(firebaseConfig);auth=firebase.auth();DB=firebase.firestore();
 auth.onAuthStateChanged(async u=>{UNS.forEach(f=>f());UNS=[];ready=false;ROLE='';
 if(!u){COLS.forEach(c=>S[c]=[]);snap={};$('#hd').innerHTML='';$('#nav').innerHTML='';$('#main').innerHTML='';loginUI();return}
-EM=u.email;try{const r=await DB.doc('staff/'+u.uid).get();ROLE=r.exists?r.data().role:''}catch(x){ROLE=''}
-if(!ROLE){modal('<p>This account has no staff role yet. Ask the owner to add it.</p><button onclick="auth.signOut()">Sign out</button>');return}
+EM=u.email;let why='';try{const r=await DB.doc('staff/'+u.uid).get();ROLE=r.exists?String(r.data().role||'').trim().toLowerCase():'';if(!r.exists)why='No document with this exact ID was found in the staff collection.';else if(!ROLE)why='The document exists but has no role field.'}catch(x){ROLE='';why='Could not read it: '+x.message}
+if(ROLE!='owner'&&ROLE!='cashier'){modal('<p>This account has no valid staff role yet.</p><p><small>Your user UID: <b>'+e(u.uid)+'</b><br>'+e(why||'The role must be owner or cashier, but it is: '+ROLE)+'</small></p><button onclick="auth.signOut()">Sign out</button>');return}
 modal();$('#main').innerHTML='<p class="mu">Loading…</p>';listen()})}
 const today=()=>new Date().toLocaleDateString('en-CA'),m=n=>(S.shop.cur||'')+(+n||0).toFixed(2);
 const F=(l,id,v,t='text',x='')=>`<label>${l}<input id="${id}" type="${t}" value="${e(v)}" ${x}></label>`;
